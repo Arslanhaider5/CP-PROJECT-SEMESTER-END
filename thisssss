@@ -1,0 +1,126 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+const int MAX_BILLS = 50;
+
+// Units ke hisab se bill calculate karne ka function
+double calculateBill(int units) {
+    if (units < 0) return 0.0;
+
+    double amount = 0.0;
+    if (units <= 100) {
+        amount = units * 15.0;
+    } else if (units <= 300) {
+        amount = (100 * 15.0) + ((units - 100) * 22.0);
+    } else {
+        amount = (100 * 15.0) + (200 * 22.0) + ((units - 300) * 30.0);
+    }
+
+    double tax = amount * 0.10; // 10% tax/duty
+    return amount + tax;
+}
+
+int main() {
+    int meterId[MAX_BILLS];
+    string customerName[MAX_BILLS];
+    int unitsConsumed[MAX_BILLS];
+    double totalBill[MAX_BILLS];
+    int count = 0;
+
+    int choice;
+
+    do {
+        cout << "\n=== ELECTRICITY BILL MANAGER ===\n";
+        cout << "1) Add New Bill\n";
+        cout << "2) Display All Bills\n";
+        cout << "3) Search Bill by Meter ID\n";
+        cout << "4) Total Revenue Summary\n";
+        cout << "0) Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            if (count >= MAX_BILLS) {
+                cout << "Storage full! Maximum " << MAX_BILLS << " records allowed.\n";
+                continue;
+            }
+
+            cout << "Enter Meter ID: ";
+            cin >> meterId[count];
+
+            cout << "Enter Customer Name: ";
+            cin.ignore();
+            getline(cin, customerName[count]);
+
+            cout << "Enter Units Consumed: ";
+            cin >> unitsConsumed[count];
+
+            while (unitsConsumed[count] < 0) {
+                cout << "Units cannot be negative. Enter again: ";
+                cin >> unitsConsumed[count];
+            }
+
+            totalBill[count] = calculateBill(unitsConsumed[count]);
+            cout << "Bill calculated successfully! Total = Rs. " << totalBill[count] << "\n";
+            count++;
+
+        } else if (choice == 2) {
+            if (count == 0) {
+                cout << "No bill records found.\n";
+            } else {
+                cout << "\nMeter ID\tCustomer\tUnits\tTotal Bill (Rs.)\n";
+                cout << "-----------------------------------------------------\n";
+                for (int i = 0; i < count; i++) {
+                    cout << meterId[i] << "\t\t"
+                         << customerName[i] << "\t"
+                         << unitsConsumed[i] << "\t"
+                         << totalBill[i] << "\n";
+                }
+            }
+
+        } else if (choice == 3) {
+            if (count == 0) {
+                cout << "No records to search.\n";
+            } else {
+                int searchId;
+                bool found = false;
+                cout << "Enter Meter ID to search: ";
+                cin >> searchId;
+
+                for (int i = 0; i < count; i++) {
+                    if (meterId[i] == searchId) {
+                        cout << "\nRecord Found:\n";
+                        cout << "Customer Name: " << customerName[i] << "\n";
+                        cout << "Units Consumed: " << unitsConsumed[i] << "\n";
+                        cout << "Total Bill: Rs. " << totalBill[i] << "\n";
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    cout << "Meter ID not found.\n";
+                }
+            }
+
+        } else if (choice == 4) {
+            double totalAmount = 0.0;
+            int totalUnits = 0;
+            for (int i = 0; i < count; i++) {
+                totalAmount += totalBill[i];
+                totalUnits += unitsConsumed[i];
+            }
+            cout << "\nTotal Records: " << count << "\n";
+            cout << "Total Units Consumed: " << totalUnits << "\n";
+            cout << "Total Billed Amount: Rs. " << totalAmount << "\n";
+
+        } else if (choice == 0) {
+            cout << "Exiting program. Allah Hafiz!\n";
+        } else {
+            cout << "Invalid choice! Please select a valid option.\n";
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
